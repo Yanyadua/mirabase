@@ -73,7 +73,7 @@ Below are situations where another open-source project is a better fit than Mira
 
 ## Moving from one of them
 
-`@mirabase/migrate` reads the export files of Mem0, Zep and Graphiti, Letta, Hindsight, MemOS, Cognee and others from your disk, and prints what it would write before it writes anything ([formats and steps](../integrations/migrate/README.md)).
+`@mirabase/migrate` reads the export files of Mem0, Zep and Graphiti, Letta, Hindsight, MemOS, Cognee and others from your disk, and prints what it would write before it writes anything ([formats and steps](../integrations/migrate/README.md)). `mirabase-migrate agents` reads what the coding agents on your computer remember in the same way.
 
 ## Corrections
 
