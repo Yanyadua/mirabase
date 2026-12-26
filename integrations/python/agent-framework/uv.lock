@@ -49,12 +49,12 @@ wheels = [
 
 [[package]]
 name = "mirabase"
-version = "0.11.8"
+version = "0.12.0"
 source = { editable = "../../../sdk-python" }
 
 [[package]]
 name = "mirabase-agent-framework"
-version = "0.11.8"
+version = "0.12.0"
 source = { editable = "." }
 dependencies = [
     { name = "agent-framework-core" },

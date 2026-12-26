@@ -113,7 +113,7 @@ updates:
       prefix: ci
     labels: ["type/chore"]
 
-  # The Python integrations and the two Python examples use one uv project and lockfile each.
+  # The Python integrations and the Python examples use one uv project and lockfile each.
   - package-ecosystem: uv
     directories:
       - /integrations/dify
@@ -126,6 +126,7 @@ updates:
       - /integrations/python/llamaindex
       - /integrations/python/openai-agents
       - /examples/core-loop
+      - /examples/langgraph-to-openai-agents
       - /examples/research-assistant
     schedule:
       interval: weekly
@@ -199,10 +200,10 @@ updates:
       prefix: build
     labels: ["type/chore"]
 
-  # The third-party images of the Compose files at the root: the one-machine stack, the starter, and the test and
-  # source stacks. One grouped pull request at a time.
+  # The third-party images of the Compose files: the one-machine stack and the starter at the root, the test and source
+  # stacks in scripts/dev. One grouped pull request at a time.
   - package-ecosystem: docker-compose
-    directory: /
+    directories: [/, /scripts/dev]
     schedule:
       interval: weekly
       day: monday

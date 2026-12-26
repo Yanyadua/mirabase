@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mirabase-agent-framework"
-version = "0.11.8"
+version = "0.12.0"
 description = "Mirabase memory recall for Microsoft Agent Framework"
 keywords = ["mirabase", "ai-agents", "agent-memory", "memory", "long-term-memory", "rag", "agent-framework", "llm"]
 readme = "README.md"
@@ -12,7 +12,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Mirabase" }]
 requires-python = ">=3.11"
-dependencies = ["mirabase>=0.11.8,<0.12", "agent-framework-core>=1.29,<2"]
+dependencies = ["mirabase>=0.12.0,<0.13", "agent-framework-core>=1.29,<2"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",

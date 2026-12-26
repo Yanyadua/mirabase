@@ -63,7 +63,7 @@ flowchart TB
 <!-- switch:self-hosted -->
 **自部署**
 
-1. 用安装脚本或容器镜像启动引擎，见 [自部署](self-hosting-overview.md#start)。
+1. 用安装脚本或容器镜像启动引擎，见 [用 Mirabase 自部署 Agent 记忆](self-hosting-overview.md#start)。
 2. 设置 `MIRABASE_API_URL`，并为每个 Agent 签发专用 Key，不使用根 Key。见 [让客户端连接你的服务器](self-hosting-overview.md#clients)。
 3. SDK、CLI 和 MCP 的用法不变。在本页的 curl 示例中，把 `https://api.mirabase.io` 换成你的地址；SDK 读取 `MIRABASE_API_URL`。
 
@@ -79,7 +79,7 @@ flowchart TB
 <!-- switch:hosted -->
 **托管版（Mirabase Cloud）**
 
-**创建账户和 API Key。** 打开 [控制台](https://console.mirabase.io)，登录并接受条款，然后在 API Key 页面创建一个 Key。控制台仅显示一次密钥明文，需要立即保存。首次登录会自动创建你的账户和默认 Space。控制台可以查看文件和记忆、管理 Key 和访问权限，但控制台会话不能写入文件：写入文件请用 API Key，通过 SDK、CLI、MCP 或 REST API。
+**创建账户和 API Key。** 打开 [控制台](https://console.mirabase.io)，登录并接受条款，然后在 Agent 页用「新建 API Key」创建一个 Key。控制台仅显示一次密钥明文，需要立即保存。首次登录会自动创建你的账户和默认 Space。控制台可以查看文件和记忆、管理 Key 和访问权限，但控制台会话不能写入文件：写入文件请用 API Key，通过 SDK、CLI、MCP 或 REST API。
 
 > [!NOTE]
 > 注册为自助开通：使用 GitHub 或发到邮箱的一次性验证码登录后，账户当场开通，使用 `free` 套餐（1 GiB 存储，每月 1 万次写入和 1,000 万模型 token，读请求每分钟 300 次、写请求每分钟 60 次，均为整个账户合计）。无需审批。注册受容量限制：每日新账户配额用尽或注册暂时关闭时，无法创建新账户，控制台会显示原因。
@@ -91,7 +91,7 @@ flowchart TB
 
 <!-- code: 启动入门环境并载入地址和 Key -->
 ```bash
-git clone --branch v0.11.8 --depth 1 https://github.com/mirabase/mirabase.git && cd mirabase
+git clone --branch v0.12.0 --depth 1 https://github.com/mirabase/mirabase.git && cd mirabase
 docker compose -f compose.quickstart.yml up -d --wait
 eval "$(docker compose -f compose.quickstart.yml exec -T engine node dist/starter/main.js env)"
 ```
