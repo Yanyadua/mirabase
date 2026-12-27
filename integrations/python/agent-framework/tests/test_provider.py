@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import threading
 
 import pytest
@@ -9,6 +10,14 @@ from fakes import body, client_for, context_pack, hit
 from mirabase_agent_framework import MirabaseContextProvider
 
 CONTEXT = "/v2/retrieval/context"
+
+
+def recall_warnings(caplog):
+    return [
+        message
+        for name, level, message in caplog.record_tuples
+        if name == "mirabase_agent_framework" and level == logging.WARNING
+    ]
 
 
 class ScriptedClient(BaseChatClient):
@@ -78,7 +87,7 @@ def test_no_user_text_skips_recall(server):
     assert not server.to("POST", CONTEXT)
 
 
-def test_recall_is_scoped_to_one_turn_and_recovers_after_failure(server):
+def test_recall_is_scoped_to_one_turn_and_recovers_after_failure(server, caplog):
     provider = MirabaseContextProvider(client_for(server).space("spc_a"))
     model = ScriptedClient()
     agent = Agent(client=model, instructions="Be concise.", context_providers=[provider])
@@ -98,8 +107,18 @@ def test_recall_is_scoped_to_one_turn_and_recovers_after_failure(server):
     assert "PostgreSQL" in first[0]
     # The framework keeps the conversation history, but recalled instructions belong to one turn.
     assert failed == ("Be concise.", [questions[0], "OK", questions[1]])
+    [warning] = recall_warnings(caplog)
+    assert "MirabaseServerError" in warning and "503" in warning
     assert "FastAPI" in recovered[0] and "PostgreSQL" not in recovered[0]
     assert recovered[1] == [questions[0], "OK", questions[1], "OK", questions[2]]
+
+
+def test_lone_surrogate_in_user_message_preserves_the_turn(server, caplog):
+    message = "hi \ud83d"
+    assert run_turn(client_for(server).space("spc_a"), message) == ("Be concise.", [message])
+    assert not server.to("POST", CONTEXT)
+    [warning] = recall_warnings(caplog)
+    assert "UnicodeEncodeError" in warning
 
 
 @pytest.mark.parametrize(
@@ -131,7 +150,7 @@ def test_unpinned_client_rejected(server):
 
 
 @pytest.mark.parametrize("cancel", [False, True])
-def test_slow_read_does_not_block_or_inject_late(server, monkeypatch, cancel):
+def test_slow_read_does_not_block_or_inject_late(server, monkeypatch, cancel, caplog):
     client = client_for(server).space("spc_a")
     model = ScriptedClient()
     provider = MirabaseContextProvider(client, recall_timeout=3 if cancel else 0.1)
@@ -157,9 +176,12 @@ def test_slow_read_does_not_block_or_inject_late(server, monkeypatch, cancel):
                 with pytest.raises(asyncio.CancelledError):
                     await pending
                 assert not model.requests
+                assert not recall_warnings(caplog)
             else:
                 await asyncio.wait_for(pending, timeout=2)
                 assert model.requests == [("Be concise.", ["Hello"])]
+                [warning] = recall_warnings(caplog)
+                assert "TimeoutError" in warning
             assert not completed
         finally:
             release.set()

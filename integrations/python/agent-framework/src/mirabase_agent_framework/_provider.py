@@ -1,13 +1,15 @@
 import asyncio
+import logging
 import math
 import re
-from json import JSONDecodeError
 from typing import Any
 
 from agent_framework import AgentSession, ContextProvider, SessionContext, SupportsAgentRun
 from mirabase import Mirabase, MirabaseError, RequestOptions
 
 from ._shared import CONTEXT_TASK_MAX_CHARS, STORED_CONTENT_NOTICE, fit
+
+_log = logging.getLogger("mirabase_agent_framework")
 
 
 def _has_records(value: object) -> bool:
@@ -58,7 +60,12 @@ class MirabaseContextProvider(ContextProvider):
         try:
             async with asyncio.timeout(self._timeout):
                 pack = await asyncio.to_thread(self._client.context, task, render="text", options=options)
-        except (TimeoutError, MirabaseError, JSONDecodeError, UnicodeDecodeError):
+        except Exception as error:  # A failed recall must not interrupt the turn.
+            # Exception messages can include user input. Log only the type and HTTP status.
+            reason = type(error).__name__
+            if isinstance(error, MirabaseError) and error.status > 0:
+                reason += f" (HTTP {error.status})"
+            _log.warning("Mirabase recall failed: %s", reason)
             return
 
         # Only the waiting coroutine can contribute instructions. A late worker cannot change the turn.
