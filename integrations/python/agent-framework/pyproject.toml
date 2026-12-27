@@ -33,7 +33,7 @@ Homepage = "https://mirabase.io/developers"
 
 [dependency-groups]
 # Exact versions the tests run against (uv.lock pins the rest).
-dev = ["pytest==9.2.0", "ruff==0.17.5", "agent-framework-core==1.29.0"]
+dev = ["pytest==9.2.0", "ruff==0.17.8", "agent-framework-core==1.29.0"]
 
 # Development and the tests use the SDK of this checkout (the package itself takes it from PyPI).
 [tool.uv.sources]

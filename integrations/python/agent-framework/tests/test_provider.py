@@ -1,6 +1,8 @@
 import asyncio
 import logging
+import subprocess
 import threading
+from pathlib import Path
 
 import pytest
 from agent_framework import Agent, AgentSession, BaseChatClient, ChatResponse, ContextProvider, Message
@@ -188,3 +190,8 @@ def test_slow_read_does_not_block_or_inject_late(server, monkeypatch, cancel, ca
 
     asyncio.run(turn())  # Also joins the worker after it is released.
     assert completed == [(True, 3 if cancel else 0.1, 0)]
+
+
+def test_shared_module_is_in_sync():
+    script = Path(__file__).resolve().parents[3] / "scripts" / "sync-shared.mjs"
+    subprocess.run(["node", str(script), "--check"], check=True)
